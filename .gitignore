@@ -1,0 +1,7 @@
+backend/target/
+.idea/
+.vscode/
+*.log
+*.tmp
+Thumbs.db
+backend/.DS_Store
