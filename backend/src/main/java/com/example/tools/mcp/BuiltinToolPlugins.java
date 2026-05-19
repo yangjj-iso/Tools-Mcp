@@ -54,31 +54,84 @@ final class BuiltinToolPlugins {
         QrCodeService qrCodeService = new QrCodeService();
         NetworkToolService networkToolService = new NetworkToolService();
 
-        return List.of(
-                new JsonFormatTool(jsonToolService),
-                new JsonCompactTool(jsonToolService),
-                new JsonValidateTool(),
-                new JsonExtractTool(jsonToolService),
-                new JsonMaskTool(),
-                new JsonDiffTool(),
-                new Base64EncodeTool(),
-                new Base64DecodeTool(),
-                new HexEncodeTool(),
-                new HexDecodeTool(),
-                new UrlEncodeTool(),
-                new UrlDecodeTool(),
-                new UrlParseTool(),
-                new HashDigestTool(),
-                new HmacDigestTool(),
-                new JwtParseTool(),
-                new UuidGenerateTool(),
-                new RandomStringTool(),
-                new TimestampConvertTool(),
-                new RegexTestTool(),
-                new TextProcessTool(),
-                new QrGenerateTool(qrCodeService),
-                new DnsResolveTool(networkToolService)
-        );
+        List<ToolPlugin> plugins = new ArrayList<>();
+        plugins.add(new JsonFormatTool(jsonToolService));
+        plugins.add(new JsonCompactTool(jsonToolService));
+        plugins.add(new JsonValidateTool());
+        plugins.add(new JsonExtractTool(jsonToolService));
+        plugins.add(new JsonMaskTool());
+        plugins.add(new JsonDiffTool());
+        plugins.add(new Base64EncodeTool());
+        plugins.add(new Base64DecodeTool());
+        plugins.add(new HexEncodeTool());
+        plugins.add(new HexDecodeTool());
+        plugins.add(new UrlEncodeTool());
+        plugins.add(new UrlDecodeTool());
+        plugins.add(new UrlParseTool());
+        plugins.add(new HashDigestTool());
+        plugins.add(new HmacDigestTool());
+        plugins.add(new JwtParseTool());
+        plugins.add(new UuidGenerateTool());
+        plugins.add(new RandomStringTool());
+        plugins.add(new TimestampConvertTool());
+        plugins.add(new RegexTestTool());
+        plugins.add(new TextProcessTool());
+        plugins.add(new QrGenerateTool(qrCodeService));
+        plugins.add(new DnsResolveTool(networkToolService));
+
+        // Network tools
+        plugins.add(new com.example.tools.mcp.builtin.network.TcpPortCheckTool());
+        plugins.add(new com.example.tools.mcp.builtin.network.TcpPortScanTool());
+        plugins.add(new com.example.tools.mcp.builtin.network.HttpRequestTool());
+        plugins.add(new com.example.tools.mcp.builtin.network.TlsInspectTool());
+        plugins.add(new com.example.tools.mcp.builtin.network.DnsLookupTool());
+        plugins.add(new com.example.tools.mcp.builtin.network.WhoisLookupTool());
+        plugins.add(new com.example.tools.mcp.builtin.network.IpInfoTool());
+        plugins.add(new com.example.tools.mcp.builtin.network.CidrCalcTool());
+        plugins.add(new com.example.tools.mcp.builtin.network.PingHostTool());
+        plugins.add(new com.example.tools.mcp.builtin.network.UrlSafetyCheckTool());
+
+        // Security tools
+        plugins.add(new com.example.tools.mcp.builtin.security.PasswordStrengthTool());
+        plugins.add(new com.example.tools.mcp.builtin.security.PasswordGenerateTool());
+        plugins.add(new com.example.tools.mcp.builtin.security.SecretScanTool());
+        plugins.add(new com.example.tools.mcp.builtin.security.EntropyCalcTool());
+        plugins.add(new com.example.tools.mcp.builtin.security.PemDecodeTool());
+        plugins.add(new com.example.tools.mcp.builtin.security.CertParseTool());
+        plugins.add(new com.example.tools.mcp.builtin.security.JwtVerifyHsTool());
+        plugins.add(new com.example.tools.mcp.builtin.security.CommandSafetyCheckTool());
+        plugins.add(new com.example.tools.mcp.builtin.security.SqlInjectionCheckTool());
+
+        // Crypto tools
+        plugins.add(new com.example.tools.mcp.builtin.crypto.AesGcmEncryptTool());
+        plugins.add(new com.example.tools.mcp.builtin.crypto.AesGcmDecryptTool());
+        plugins.add(new com.example.tools.mcp.builtin.crypto.RsaKeygenTool());
+        plugins.add(new com.example.tools.mcp.builtin.crypto.RsaSignTool());
+        plugins.add(new com.example.tools.mcp.builtin.crypto.RsaVerifyTool());
+        plugins.add(new com.example.tools.mcp.builtin.crypto.Pbkdf2HashTool());
+        plugins.add(new com.example.tools.mcp.builtin.crypto.Pbkdf2VerifyTool());
+
+        // Encoding/forensics tools
+        plugins.add(new com.example.tools.mcp.builtin.encoding.Base32EncodeTool());
+        plugins.add(new com.example.tools.mcp.builtin.encoding.Base32DecodeTool());
+        plugins.add(new com.example.tools.mcp.builtin.encoding.UnicodeEscapeTool());
+        plugins.add(new com.example.tools.mcp.builtin.encoding.UnicodeUnescapeTool());
+        plugins.add(new com.example.tools.mcp.builtin.encoding.Rot13Tool());
+        plugins.add(new com.example.tools.mcp.builtin.encoding.CaesarCipherTool());
+        plugins.add(new com.example.tools.mcp.builtin.encoding.MorseEncodeTool());
+        plugins.add(new com.example.tools.mcp.builtin.encoding.MorseDecodeTool());
+
+        // Ops tools
+        plugins.add(new com.example.tools.mcp.builtin.ops.CronParseTool());
+        plugins.add(new com.example.tools.mcp.builtin.ops.LogSummarizeTool());
+        plugins.add(new com.example.tools.mcp.builtin.ops.UserAgentParseTool());
+
+        // Data tools
+        plugins.add(new com.example.tools.mcp.builtin.data.CsvToJsonTool());
+        plugins.add(new com.example.tools.mcp.builtin.data.JsonToCsvTool());
+        plugins.add(new com.example.tools.mcp.builtin.data.XmlFormatTool());
+
+        return List.copyOf(plugins);
     }
 
     private abstract static class BaseTool implements ToolPlugin {

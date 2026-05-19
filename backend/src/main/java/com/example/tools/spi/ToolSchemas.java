@@ -71,4 +71,29 @@ public final class ToolSchemas {
         node.put("type", "boolean");
         return node;
     }
+
+    public static ObjectNode requiredInteger(String name) {
+        ObjectNode node = optionalInteger(name);
+        node.put("_required", true);
+        return node;
+    }
+
+    public static ObjectNode optionalArray(String name) {
+        ObjectNode node = JsonNodeFactory.instance.objectNode();
+        node.put("_name", name);
+        node.put("_required", false);
+        node.put("type", "array");
+        ObjectNode items = JsonNodeFactory.instance.objectNode();
+        items.put("type", "string");
+        node.set("items", items);
+        return node;
+    }
+
+    public static ObjectNode optionalObject(String name) {
+        ObjectNode node = JsonNodeFactory.instance.objectNode();
+        node.put("_name", name);
+        node.put("_required", false);
+        node.put("type", "object");
+        return node;
+    }
 }
