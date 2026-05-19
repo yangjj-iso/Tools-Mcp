@@ -4,6 +4,7 @@
 
 ## 已内置工具
 
+### 开发工具
 - `json_format`：JSON 格式化
 - `json_compact`：JSON 压缩
 - `json_validate`：JSON 校验，返回结构化结果
@@ -24,6 +25,51 @@
 - `text_process`：去空行、去重、排序、大小写、统计
 - `qr_generate`：生成二维码 PNG Data URL 和 SVG
 - `dns_resolve`：本地域名 / IP 解析
+
+### 网络运维
+- `tcp_port_check`：探测单个 TCP 端口是否可达，可读取 banner
+- `tcp_port_scan`：批量 TCP 端口扫描，单次最大 1024 个端口，最大并发 64
+- `http_request`：发起 HTTP/HTTPS 请求，返回状态码、响应头、响应体（最大 1 MiB）
+- `tls_inspect`：建立 TLS 连接并返回协议、加密套件与证书链
+- `dns_lookup`：JNDI 扩展 DNS 解析（A/AAAA/MX/TXT/CNAME/NS/PTR/SRV/SOA/CAA）
+- `whois_lookup`：直连 WHOIS 服务器（默认 `whois.iana.org`）
+- `ip_info`：将 IP 按 RFC 范围分类（RFC1918 私网、CGNAT、链路本地等）并反向解析
+- `cidr_calc`：计算 CIDR 网络/广播/掩码/可用主机数，并测试地址归属
+- `ping_host`：通过 `InetAddress.isReachable` 多次探测主机
+- `url_safety_check`：URL 钓鱼/恶意启发式打分（IP 主机、punycode、嵌入凭证、可疑 TLD 等）
+
+### 安全检测
+- `password_strength`：密码强度评分、熵估算与常见模式识别
+- `password_generate`：按策略生成强密码（多字符类、可去歧义字符）
+- `secret_scan`：扫描 AWS / GitHub / Slack / Google / Stripe / 私钥 / JWT / 通用凭证泄露
+- `entropy_calc`：计算输入的 Shannon 熵（按字符或字节）
+- `pem_decode`：识别并解码 PEM 区块（证书 / 私钥 / 公钥）
+- `cert_parse`：解析 X.509 证书（PEM 或 base64 DER），返回 subject/issuer/SAN/指纹
+- `jwt_verify_hs`：用共享密钥校验 HS256/HS384/HS512 签名的 JWT
+- `command_safety_check`：识别危险 Shell 命令（`rm -rf /`、fork bomb、`curl|sh` 等）
+- `sql_injection_check`：启发式扫描 SQL 注入特征（tautology、UNION SELECT、SLEEP、`xp_cmdshell` 等）
+
+### 加密原语
+- `aes_gcm_encrypt` / `aes_gcm_decrypt`：AES-256-GCM 对称加解密，支持 AAD
+- `rsa_keygen`：生成 2048/3072/4096 位 RSA 密钥对，PEM 输出
+- `rsa_sign` / `rsa_verify`：使用 PKCS#8 / SPKI PEM 进行 RSA 签名 / 验签
+- `pbkdf2_hash` / `pbkdf2_verify`：PBKDF2-HMAC-SHA1/256/512 派生密钥与验证（`$alg$iters$salt$hash` 编码）
+
+### 编码取证
+- `base32_encode` / `base32_decode`：RFC 4648 Base32
+- `unicode_escape` / `unicode_unescape`：`\uXXXX` 互转
+- `rot13`：ASCII 字母 ROT13
+- `caesar_cipher`：可配置位移的凯撒密码
+- `morse_encode` / `morse_decode`：国际摩尔斯电码互转
+
+### 运维分析
+- `cron_parse`：解析 5 段 cron 表达式，给出下 N 次执行时间（支持时区）
+- `log_summarize`：汇总日志（NCSA combined / 日志级别），Top IP / Path / Status / UA
+- `user_agent_parse`：启发式解析浏览器、操作系统、设备族、Bot 标记
+
+### 数据格式
+- `csv_to_json` / `json_to_csv`：CSV ⇄ JSON 数组互转，支持自定义分隔符
+- `xml_format`：XML 美化输出，可配置缩进
 
 ## 构建
 
