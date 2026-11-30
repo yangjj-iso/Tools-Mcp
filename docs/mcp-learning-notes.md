@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | **谁定义工具** | 应用代码（每次会话现场塞 schema） | 一个独立的「server」进程，长期运行、按需被发现 |
 | **进程边界** | 工具实现就在应用进程里 | 工具实现在独立 server 进程（语言/技术栈解耦） |
-| **传输** | HTTP API 内嵌字段 | JSON-RPC 2.0，over stdio / HTTP+SSE |
+| **传输** | HTTP API 内嵌字段 | JSON-RPC 2.0，经 stdio 或 HTTP 传输 |
 | **可组合性** | 同一应用一次只挂一组 | 客户端可以同时挂多个 MCP server，能力合并 |
 | **能力发现** | 写死在请求里 | `tools/list`、`resources/list`、`prompts/list` 动态拉取 |
 
@@ -41,12 +41,11 @@
 
 ## 2. MCP 的传输层与协议层
 
-### 2.1 传输层：stdio vs HTTP+SSE
+### 2.1 stdio 与 HTTP 传输
 
-MCP 规范给出两种合规传输：
-
-- **stdio**：server 是一个子进程，stdin 接请求、stdout 发响应、stderr 用于日志。**每行一条 JSON**。本仓库就是这种。
-- **HTTP + SSE / Streamable HTTP**：用于远程部署，单连接双向流。
+- **stdio**。客户端启动服务端子进程，双方用换行分隔 UTF-8 JSON-RPC 消息，日志走 stderr。本仓库采用 stdio。
+- **旧版 HTTP+SSE**。在 [2024-11-05 版规范](https://modelcontextprotocol.io/specification/2024-11-05/basic/transports) 中，客户端通过 HTTP POST 发送消息，通过独立的 SSE 端点接收消息。
+- **Streamable HTTP**。在 [2025-11-25 版规范](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) 中，单一 MCP 端点接受 POST 和 GET。对请求的 POST 响应可以是单条 JSON，也可以开启 SSE 流。
 
 为什么本仓库选 stdio？
 - 客户端（Claude Desktop / Cursor / 各类 Agent）大多就是「fork 一个本地进程，然后接管它的 stdin/stdout」；
@@ -56,7 +55,7 @@ MCP 规范给出两种合规传输：
 
 ### 2.2 协议层：JSON-RPC 2.0
 
-每一行 JSON 都是一条 JSON-RPC 报文，三种形态：
+stdio 中每一行承载一条 JSON-RPC 消息，包括请求、通知和响应。响应有成功和错误两种形式。
 
 ```json
 // 请求（有 id，期待响应）
@@ -132,7 +131,7 @@ backend/src/main/java/com/example/tools/
 ├── mcp/
 │   ├── ToolsMcpServer.java        # main：JSON-RPC 路由 + I/O 循环
 │   ├── ToolRegistry.java          # 工具注册表 + 外部插件 ServiceLoader
-│   ├── BuiltinToolPlugins.java    # 内置工具的工厂方法（86 个）
+│   ├── BuiltinToolPlugins.java    # 内置工具的工厂方法
 │   ├── DeveloperTools.java        # 旧版工具实现（被新插件结构吸收）
 │   └── builtin/                   # 内置工具按域分包：crypto/text/network/...
 └── spi/                           # 「服务提供接口」契约层
@@ -282,7 +281,7 @@ public final class Base32EncodeTool extends AbstractToolPlugin {
 }
 ```
 
-`additionalProperties: false` 是默认开的——LLM 多传字段会被认作非法参数，迫使它严格按 schema 出参数。
+`additionalProperties: false` 声明客户端应按 schema 构造参数。服务端的运行时校验由各工具的参数读取和业务校验负责。
 
 ---
 
@@ -296,11 +295,11 @@ public final class Base32EncodeTool extends AbstractToolPlugin {
 List<ToolPlugin> plugins = new ArrayList<>();
 plugins.add(new JsonFormatTool(jsonToolService));
 plugins.add(new JsonCompactTool(jsonToolService));
-// ... 86 个 .add 调用
+// ... 按类别注册其余工具
 return plugins;
 ```
 
-为什么用 `ArrayList` 而不是 `List.of(...)`？因为 `List.of` 在某些 JDK 实现里参数个数有上限（≤10 用专门重载，超过用 vararg），但写法上一个超长 `List.of` 调用既难读也容易越界，分类追加的 `ArrayList` 更易维护。
+工厂方法按类别追加到 `ArrayList`，便于定位和维护同一类工具的注册。
 
 注册时 `ToolRegistry.register()` 做了两件事：
 
@@ -376,13 +375,13 @@ URLClassLoader classLoader = new URLClassLoader(urls, ToolPlugin.class.getClassL
 
 ---
 
-## 6. 一次完整请求生命周期（举例：`sha3_digest`）
+## 6. 用 `hash_digest` 走一遍请求生命周期
 
 假设客户端发：
 
 ```json
 {"jsonrpc":"2.0","id":42,"method":"tools/call",
- "params":{"name":"sha3_digest","arguments":{"input":"abc","algorithm":"SHA3-256"}}}
+ "params":{"name":"hash_digest","arguments":{"input":"abc","algorithm":"SHA-256"}}}
 ```
 
 走的路径：
@@ -390,23 +389,23 @@ URLClassLoader classLoader = new URLClassLoader(urls, ToolPlugin.class.getClassL
 1. **I/O 层**：`ToolsMcpServer.run()` 读到这一行字符串。
 2. **解析**：`objectMapper.readTree(line)` → `JsonNode`，提取 `id=42`、`method="tools/call"`、`params`。
 3. **路由**：`switch(method)` 命中 `tools/call` → `toolsCallResult(params)`。
-4. **查表**：`toolRegistry.call("sha3_digest", arguments, toolContext)`
-   1. `plugins.get("sha3_digest")` → `Sha3DigestTool` 实例（在 `BuiltinToolPlugins.create()` 时就构造好了）。
+4. **查表**：`toolRegistry.call("hash_digest", arguments, toolContext)`
+   1. `plugins.get("hash_digest")` → `HashDigestTool` 实例（由 `BuiltinToolPlugins.create()` 构造）。
    2. 调 `plugin.call(arguments, context)`。
 5. **执行工具**：
    - `requiredText(args, "input")` → `"abc"`
-   - `optionalText(args, "algorithm", "SHA3-256")` → `"SHA3-256"`
-   - `MessageDigest.getInstance("SHA3-256").digest(...)`
-   - 返回 JSON 字符串：`{"algorithm":"SHA3-256","hex":"3a98...","base64":"..."}`。
+   - `optionalText(args, "algorithm", "SHA-256")` → `"SHA-256"`
+   - `MessageDigest.getInstance("SHA-256").digest(...)` 计算 UTF-8 输入的摘要。
+   - 工具返回小写十六进制字符串。
 6. **包成 MCP 响应**：
    ```json
    {"jsonrpc":"2.0","id":42,"result":{
-     "content":[{"type":"text","text":"{\"algorithm\":\"SHA3-256\",\"hex\":\"3a98...\"}"}],
+     "content":[{"type":"text","text":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}],
      "isError":false}}
    ```
 7. **写回 stdout** → `out.flush()`。
 
-整个链路没有线程池、没有 IO 多路复用——MCP 是「同一会话内顺序请求」模型，stdio 自然单线程，代码因此非常直白。
+本仓库的主循环逐行同步处理请求，写完本次响应后再读取下一行。
 
 ---
 
@@ -484,7 +483,7 @@ public final class ReverseStringTool extends AbstractToolPlugin {
 
 - `ToolsMcpServer.java`：JSON-RPC main 循环与方法路由
 - `ToolRegistry.java`：注册表 + `ServiceLoader` 外部插件加载
-- `BuiltinToolPlugins.java`：86 个内置工具的构造工厂
+- `BuiltinToolPlugins.java`：内置工具的构造工厂
 - `spi/ToolPlugin.java`：插件接口（外部 jar 唯一需要实现的契约）
 - `spi/ToolSpec.java` / `ToolContext.java` / `AbstractToolPlugin.java` / `ToolSchemas.java`：工具开发支撑层
 - `mcp/builtin/<分类>/`：按域分包的具体工具实现
