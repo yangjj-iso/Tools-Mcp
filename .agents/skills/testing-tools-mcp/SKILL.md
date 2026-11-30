@@ -9,12 +9,10 @@ This project is a stdio JSON-RPC MCP server (Java 21 / Maven). All testing
 is shell-only — there is no GUI, so do NOT start a screen recording. Capture
 JSON responses as text evidence instead.
 
-## Quick smoke (always run both)
+## Build and run the packaged server
 
 ```bash
-cd backend
-mvn -q test                       # unit tests (currently 67/67 on the batch-2 branch)
-mvn -q -DskipTests package        # produces backend/target/tools-mcp-server-1.0.0.jar
+mvn -q -f backend/pom.xml verify
 ```
 
 ## Driving the jar via stdio JSON-RPC
@@ -36,10 +34,8 @@ cat requests.jsonl | java -jar backend/target/tools-mcp-server-1.0.0.jar > respo
 ```
 
 For multi-step flows (e.g. ed25519 keygen → sign → verify) use a Python
-driver that spawns the jar with `subprocess.Popen`, reads stdout on a
-thread, and writes one request at a time. There is a known-good template
-at `/tmp/e2e-batch2.py` from the batch-2 testing session (Devin session
-history). Adapt rather than rewrite from scratch.
+driver that starts the JAR with `subprocess.Popen`, writes and flushes one
+JSON-RPC line at a time, and reads the response with the matching request ID.
 
 ## CRITICAL: the schema is the source of truth
 
@@ -48,18 +44,21 @@ Before asserting against any tool, **open its `*.java` source under
 `schema(…)` block. Argument names vary across tools — they are NOT all
 `input`.
 
-Examples to remember:
+Select examples that exist in the checked-out branch. Confirm registration with
+`tools/list` from that branch's JAR.
 
 | Tool | Arg name(s) | Notes |
 |---|---|---|
-| `case_convert`, `slug_make`, `html_escape`, `html_unescape`, `idn_encode`, `idn_decode`, `diff_text`, `sha3_digest`, `envfile_parse` | `input` | Plain text in. |
+| `case_convert`, `slug_make`, `html_escape`, `html_unescape`, `idn_encode`, `idn_decode`, `sha3_digest`, `envfile_parse` | `input` | Plain text in. |
+| `diff_text` | `left`, `right`, optional `context`, `leftLabel`, `rightLabel` | Returns a unified diff. |
 | `hkdf_derive` | `ikm` + `ikmFormat`, `salt` + `saltFormat`, `info` + `infoFormat`, `hash`, `length` | `*Format` (NOT `*Encoding`). |
 | `ed25519_sign` | `message`, `privateKeyPem` | Returns bare base64 string. |
 | `ed25519_verify` | `message`, `signatureBase64`, `publicKeyPem` | Returns `{"valid": bool, ...}`. |
 | `ed25519_keygen` | (no args) | Returns `{"privateKeyPem", "publicKeyPem"}`. |
 | `ipv6_expand` / `ipv6_compress` | `address` | |
 | `subnet_split` | `cidr`, `newPrefix` or `count` | |
-| `otp_*` | `secret` (base32), `counter`/`timestampSeconds`, `digits`, `hash`, `otp` (verify) | |
+| `otp_hotp_generate` | `secret`, `counter` | Pass the counter as a decimal string. The default secret format is base32. |
+| `otp_totp_generate`, `otp_totp_verify` | `secret`, optional integer `timestampSeconds`, `otp` (required for verify) | Pass `secretFormat` when using a fixture in a format other than base32. |
 | `color_convert` | `input` (hex/rgb/hsl/hsv) | Returns `{"rgb", "hsl", "hsv", "hex"}`. |
 | `retry_plan` | `attempts`, `baseMs`, `strategy`, `jitter`, `includeImmediate` | `strategy ∈ constant/linear/exponential`, `jitter ∈ none/full/equal/decorrelated`. |
 
@@ -92,11 +91,10 @@ loudly:
 
 ## Reporting
 
-Post ONE consolidated PR comment with a results table; collapse non-critical
-sections with `<details>`. Include the Devin session URL. Do NOT post
-multiple comments per PR.
+Report the tested revision, commands, and observed results. If the user has
+authorized a PR comment, consolidate the evidence in one comment.
 
-## Devin Secrets Needed
+## Test credentials
 
 None. The repo has no auth, no external services, no API keys. All
 testing runs against the local jar built from source.
