@@ -37,6 +37,8 @@
 - `cidr_calc`：计算 CIDR 网络/广播/掩码/可用主机数，并测试地址归属
 - `ping_host`：通过 `InetAddress.isReachable` 多次探测主机
 - `url_safety_check`：URL 钓鱼/恶意启发式打分（IP 主机、punycode、嵌入凭证、可疑 TLD 等）
+- `ipv6_expand` / `ipv6_compress`：IPv6 地址展开与 RFC 5952 短格式压缩
+- `subnet_split`：将 CIDR 等分为更小子网（IPv4 / IPv6，可按 newPrefix 或 count）
 
 ### 安全检测
 - `password_strength`：密码强度评分、熵估算与常见模式识别
@@ -48,12 +50,17 @@
 - `jwt_verify_hs`：用共享密钥校验 HS256/HS384/HS512 签名的 JWT
 - `command_safety_check`：识别危险 Shell 命令（`rm -rf /`、fork bomb、`curl|sh` 等）
 - `sql_injection_check`：启发式扫描 SQL 注入特征（tautology、UNION SELECT、SLEEP、`xp_cmdshell` 等）
+- `otp_totp_generate` / `otp_totp_verify`：RFC 6238 TOTP 生成与窗口验证（默认 SHA1、30s、6 位）
+- `otp_hotp_generate`：RFC 4226 HOTP 计数器型一次性密码
 
 ### 加密原语
 - `aes_gcm_encrypt` / `aes_gcm_decrypt`：AES-256-GCM 对称加解密，支持 AAD
 - `rsa_keygen`：生成 2048/3072/4096 位 RSA 密钥对，PEM 输出
 - `rsa_sign` / `rsa_verify`：使用 PKCS#8 / SPKI PEM 进行 RSA 签名 / 验签
+- `ed25519_keygen` / `ed25519_sign` / `ed25519_verify`：Ed25519 密钥对生成、签名与验签
 - `pbkdf2_hash` / `pbkdf2_verify`：PBKDF2-HMAC-SHA1/256/512 派生密钥与验证（`$alg$iters$salt$hash` 编码）
+- `hkdf_derive`：HKDF（RFC 5869）派生密钥，支持 SHA-1/256/384/512
+- `sha3_digest`：SHA3-224/256/384/512 摘要
 
 ### 编码取证
 - `base32_encode` / `base32_decode`：RFC 4648 Base32
@@ -66,10 +73,22 @@
 - `cron_parse`：解析 5 段 cron 表达式，给出下 N 次执行时间（支持时区）
 - `log_summarize`：汇总日志（NCSA combined / 日志级别），Top IP / Path / Status / UA
 - `user_agent_parse`：启发式解析浏览器、操作系统、设备族、Bot 标记
+- `envfile_parse`：解析 dotenv 格式（支持注释、引号、变量展开）
+- `retry_plan`：生成重试退避时间表（constant/linear/exponential、可选 jitter）
 
 ### 数据格式
 - `csv_to_json` / `json_to_csv`：CSV ⇄ JSON 数组互转，支持自定义分隔符
 - `xml_format`：XML 美化输出，可配置缩进
+
+### 文本与开发
+- `semver_check`：解析 SemVer 2.0.0 字符串，返回 major/minor/patch/prerelease/build
+- `semver_compare`：按 SemVer 规范比较两个版本，返回 -1 / 0 / 1
+- `case_convert`：camel / pascal / snake / kebab / screaming_snake / train / dot / title 等命名风格互转
+- `slug_make`：从任意文本生成 URL slug（NFKD 折叠重音、可定制分隔符）
+- `html_escape` / `html_unescape`：HTML 实体转义与还原（含命名实体与数字实体）
+- `idn_encode` / `idn_decode`：国际化域名 Punycode（xn--…）互转
+- `color_convert`：颜色格式互转（hex / rgb / rgba / hsl / hsla / hsv）
+- `diff_text`：生成两段文本的 unified diff
 
 ## 构建
 

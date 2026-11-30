@@ -90,6 +90,9 @@ final class BuiltinToolPlugins {
         plugins.add(new com.example.tools.mcp.builtin.network.CidrCalcTool());
         plugins.add(new com.example.tools.mcp.builtin.network.PingHostTool());
         plugins.add(new com.example.tools.mcp.builtin.network.UrlSafetyCheckTool());
+        plugins.add(new com.example.tools.mcp.builtin.network.Ipv6ExpandTool());
+        plugins.add(new com.example.tools.mcp.builtin.network.Ipv6CompressTool());
+        plugins.add(new com.example.tools.mcp.builtin.network.SubnetSplitTool());
 
         // Security tools
         plugins.add(new com.example.tools.mcp.builtin.security.PasswordStrengthTool());
@@ -101,6 +104,9 @@ final class BuiltinToolPlugins {
         plugins.add(new com.example.tools.mcp.builtin.security.JwtVerifyHsTool());
         plugins.add(new com.example.tools.mcp.builtin.security.CommandSafetyCheckTool());
         plugins.add(new com.example.tools.mcp.builtin.security.SqlInjectionCheckTool());
+        plugins.add(new com.example.tools.mcp.builtin.security.OtpTotpGenerateTool());
+        plugins.add(new com.example.tools.mcp.builtin.security.OtpTotpVerifyTool());
+        plugins.add(new com.example.tools.mcp.builtin.security.OtpHotpGenerateTool());
 
         // Crypto tools
         plugins.add(new com.example.tools.mcp.builtin.crypto.AesGcmEncryptTool());
@@ -110,6 +116,11 @@ final class BuiltinToolPlugins {
         plugins.add(new com.example.tools.mcp.builtin.crypto.RsaVerifyTool());
         plugins.add(new com.example.tools.mcp.builtin.crypto.Pbkdf2HashTool());
         plugins.add(new com.example.tools.mcp.builtin.crypto.Pbkdf2VerifyTool());
+        plugins.add(new com.example.tools.mcp.builtin.crypto.Ed25519KeygenTool());
+        plugins.add(new com.example.tools.mcp.builtin.crypto.Ed25519SignTool());
+        plugins.add(new com.example.tools.mcp.builtin.crypto.Ed25519VerifyTool());
+        plugins.add(new com.example.tools.mcp.builtin.crypto.HkdfDeriveTool());
+        plugins.add(new com.example.tools.mcp.builtin.crypto.Sha3DigestTool());
 
         // Encoding/forensics tools
         plugins.add(new com.example.tools.mcp.builtin.encoding.Base32EncodeTool());
@@ -125,11 +136,25 @@ final class BuiltinToolPlugins {
         plugins.add(new com.example.tools.mcp.builtin.ops.CronParseTool());
         plugins.add(new com.example.tools.mcp.builtin.ops.LogSummarizeTool());
         plugins.add(new com.example.tools.mcp.builtin.ops.UserAgentParseTool());
+        plugins.add(new com.example.tools.mcp.builtin.ops.EnvfileParseTool());
+        plugins.add(new com.example.tools.mcp.builtin.ops.RetryPlanTool());
 
         // Data tools
         plugins.add(new com.example.tools.mcp.builtin.data.CsvToJsonTool());
         plugins.add(new com.example.tools.mcp.builtin.data.JsonToCsvTool());
         plugins.add(new com.example.tools.mcp.builtin.data.XmlFormatTool());
+
+        // Text & dev tools
+        plugins.add(new com.example.tools.mcp.builtin.text.SemverCheckTool());
+        plugins.add(new com.example.tools.mcp.builtin.text.SemverCompareTool());
+        plugins.add(new com.example.tools.mcp.builtin.text.CaseConvertTool());
+        plugins.add(new com.example.tools.mcp.builtin.text.SlugMakeTool());
+        plugins.add(new com.example.tools.mcp.builtin.text.HtmlEscapeTool());
+        plugins.add(new com.example.tools.mcp.builtin.text.HtmlUnescapeTool());
+        plugins.add(new com.example.tools.mcp.builtin.text.IdnEncodeTool());
+        plugins.add(new com.example.tools.mcp.builtin.text.IdnDecodeTool());
+        plugins.add(new com.example.tools.mcp.builtin.text.ColorConvertTool());
+        plugins.add(new com.example.tools.mcp.builtin.text.DiffTextTool());
 
         return List.copyOf(plugins);
     }
