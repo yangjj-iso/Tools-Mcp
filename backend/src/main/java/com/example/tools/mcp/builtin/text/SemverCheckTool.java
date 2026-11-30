@@ -7,6 +7,7 @@ import com.example.tools.spi.AbstractToolPlugin;
 import com.example.tools.spi.ToolContext;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.math.BigInteger;
 import java.util.regex.Matcher;
 
 /** Validate and parse a SemVer 2.0.0 version string. */
@@ -31,9 +32,9 @@ public final class SemverCheckTool extends AbstractToolPlugin {
             return pretty(context, out);
         }
         out.put("valid", true);
-        out.put("major", Integer.parseInt(m.group("major")));
-        out.put("minor", Integer.parseInt(m.group("minor")));
-        out.put("patch", Integer.parseInt(m.group("patch")));
+        out.put("major", new BigInteger(m.group("major")));
+        out.put("minor", new BigInteger(m.group("minor")));
+        out.put("patch", new BigInteger(m.group("patch")));
         String pre = m.group("prerelease");
         String build = m.group("buildmetadata");
         if (pre != null) {

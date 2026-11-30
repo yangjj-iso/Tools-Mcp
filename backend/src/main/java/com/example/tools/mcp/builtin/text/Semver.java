@@ -1,5 +1,6 @@
 package com.example.tools.mcp.builtin.text;
 
+import java.math.BigInteger;
 import java.util.regex.Pattern;
 
 /** Shared SemVer 2.0.0 utilities. */
@@ -20,15 +21,15 @@ final class Semver {
         if (!ma.matches() || !mb.matches()) {
             throw new IllegalArgumentException("invalid SemVer string");
         }
-        int cmp = Integer.compare(Integer.parseInt(ma.group("major")), Integer.parseInt(mb.group("major")));
+        int cmp = compareNumericIdentifiers(ma.group("major"), mb.group("major"));
         if (cmp != 0) {
             return cmp;
         }
-        cmp = Integer.compare(Integer.parseInt(ma.group("minor")), Integer.parseInt(mb.group("minor")));
+        cmp = compareNumericIdentifiers(ma.group("minor"), mb.group("minor"));
         if (cmp != 0) {
             return cmp;
         }
-        cmp = Integer.compare(Integer.parseInt(ma.group("patch")), Integer.parseInt(mb.group("patch")));
+        cmp = compareNumericIdentifiers(ma.group("patch"), mb.group("patch"));
         if (cmp != 0) {
             return cmp;
         }
@@ -59,7 +60,7 @@ final class Semver {
         boolean aNum = a.matches("\\d+");
         boolean bNum = b.matches("\\d+");
         if (aNum && bNum) {
-            return Long.compare(Long.parseLong(a), Long.parseLong(b));
+            return compareNumericIdentifiers(a, b);
         }
         if (aNum) {
             return -1;
@@ -68,5 +69,9 @@ final class Semver {
             return 1;
         }
         return a.compareTo(b);
+    }
+
+    private static int compareNumericIdentifiers(String a, String b) {
+        return new BigInteger(a).compareTo(new BigInteger(b));
     }
 }

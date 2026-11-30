@@ -18,6 +18,7 @@ import com.example.tools.spi.ToolContext;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.math.BigInteger;
 import org.junit.jupiter.api.Test;
 
 class TextToolsTest {
@@ -44,6 +45,18 @@ class TextToolsTest {
     }
 
     @Test
+    void semverCheckKeepsLargeCoreComponentsAsJsonNumbers() throws Exception {
+        String large = "9223372036854775808";
+        ObjectNode args = mapper.createObjectNode().put("input", large + "." + large + "." + large);
+        JsonNode result = mapper.readTree(new SemverCheckTool().call(args, context));
+        assertTrue(result.path("valid").asBoolean());
+        for (String component : new String[]{"major", "minor", "patch"}) {
+            assertTrue(result.path(component).isIntegralNumber());
+            assertEquals(new BigInteger(large), result.path(component).bigIntegerValue());
+        }
+    }
+
+    @Test
     void semverCompareOrdersCorrectly() throws Exception {
         SemverCompareTool tool = new SemverCompareTool();
         assertEquals(-1, mapper.readTree(tool.call(mapper.createObjectNode()
@@ -55,6 +68,17 @@ class TextToolsTest {
         assertEquals(0, mapper.readTree(tool.call(mapper.createObjectNode()
                 .put("left", "2.3.4")
                 .put("right", "2.3.4"), context)).path("result").asInt());
+    }
+
+    @Test
+    void semverCompareOrdersLargeCoreAndPrereleaseNumbers() throws Exception {
+        SemverCompareTool tool = new SemverCompareTool();
+        assertEquals(1, mapper.readTree(tool.call(mapper.createObjectNode()
+                .put("left", "2147483648.0.0")
+                .put("right", "2147483647.0.0"), context)).path("result").asInt());
+        assertEquals(-1, mapper.readTree(tool.call(mapper.createObjectNode()
+                .put("left", "1.0.0-9223372036854775808")
+                .put("right", "1.0.0-10000000000000000000"), context)).path("result").asInt());
     }
 
     @Test
